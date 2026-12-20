@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en" data-world="girl" data-theme="pink-scrapbook" data-mode="light" data-card-style="scrapbook" data-font="cozy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIFEOS AI — Personal Scrapbook Life Planner</title>
+  <meta name="description" content="A personalized scrapbook-style AI life planner, journal, goal tracker, and creative companion." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Nunito:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Decorative Floating Background Layer -->
+  <div id="bg-decor" class="bg-decor" aria-hidden="true"></div>
+
+  <!-- Onboarding Overlay (First-time Experience) -->
+  <div id="onboarding-overlay" class="onboarding-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ob-title">
+    <div class="onboarding-card">
+      <div class="washi washi-tl"></div>
+      <div class="washi washi-tr"></div>
+      <div class="ob-progress" aria-label="Onboarding progress">
+        <span class="ob-dot active" data-step="1"></span>
+        <span class="ob-dot" data-step="2"></span>
+        <span class="ob-dot" data-step="3"></span>
+        <span class="ob-dot" data-step="4"></span>
+      </div>
+
+      <!-- Step 1: Welcome & Name -->
+      <div class="ob-step active" data-step="1">
+        <div class="ob-badge">✨ Welcome to LIFEOS AI</div>
+        <h1 id="ob-title" class="ob-heading">Your personal digital world</h1>
+        <p class="ob-sub">A cozy scrapbook diary, smart life planner, vision board, and AI companion — crafted around your aesthetic.</p>
+        <div class="ob-form-group">
+          <label for="ob-name">What should we call you?</label>
+          <input id="ob-name" type="text" maxlength="40" placeholder="e.g. Alex, Dinara, Sam..." autocomplete="off" />
+        </div>
+        <div class="ob-form-group">
+          <label for="ob-motto">Your short motto or vibe <span class="muted">(optional)</span></label>
+          <input id="ob-motto" type="text" maxlength="90" placeholder="e.g. Building a calm, creative, meaningful life" autocomplete="off" />
+        </div>
+        <div class="ob-actions">
+          <button type="button" class="btn btn-primary" data-ob-next="2">Choose My World →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Choose Visual World -->
+      <div class="ob-step" data-step="2">
+        <div class="ob-badge">🎨 Visual Identity</div>
+        <h2 class="ob-heading">Choose your aesthetic world</h2>
+        <p class="ob-sub">This changes colors, typography, illustrations, stickers, cards, and textures across the entire app. You can switch anytime in Settings.</p>
+        <div class="world-picker">
+          <button type="button" class="world-card world-card-girl selected" data-pick-world="girl">
+            <div class="world-preview girl-preview" aria-hidden="true">
+              <span class="wp-tape"></span>
+              <span class="wp-sticker s1">🧸</span>
+              <span class="wp-sticker s2">🎀</span>
+              <span class="wp-sticker s3">🌸</span>
+              <span class="wp-card"></span>
+            </div>
+            <h3>A. FOR GIRL</h3>
+            <p>Pastel pink, lavender, cream, bows, teddy bears, flowers, washi tape &amp; cozy scrapbook layers.</p>
+            <span class="world-pill">6 Collections</span>
+          </button>
+          <button type="button" class="world-card world-card-boy" data-pick-world="boy">
+            <div class="world-preview boy-preview" aria-hidden="true">
+              <span class="wp-grid"></span>
+              <span class="wp-sticker s1">🪐</span>
+              <span class="wp-sticker s2">⛰️</span>
+              <span class="wp-sticker s3">♟️</span>
+              <span class="wp-card"></span>
+            </div>
+            <h3>B. FOR BOY</h3>
+            <p>Deep navy, charcoal, forest green, burgundy, space, mountains, tech &amp; dark textured journal.</p>
+            <span class="world-pill">6 Collections</span>
+          </button>
+        </div>
+        <div class="ob-actions between">
+          <button type="button" class="btn btn-ghost" data-ob-back="1">← Back</button>
+          <button type="button" class="btn btn-primary" data-ob-next="3">Pick a Collection →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Theme Collection & Mode -->
+      <div class="ob-step" data-step="3">
+        <div class="ob-badge">🌈 Theme Collection</div>
+        <h2 class="ob-heading">Pick your starter collection</h2>
+        <div class="ob-mode-row">
+          <span>Default appearance:</span>
+          <div class="segmented" role="group" aria-label="Appearance mode">
+            <button type="button" class="seg-btn active" data-ob-mode="light">☀ Light</button>
+            <button type="button" class="seg-btn" data-ob-mode="dark">☾ Dark</button>
+          </div>
+        </div>
+        <div id="ob-collections" class="ob-collections-grid"></div>
+        <div class="ob-actions between">
+          <button type="button" class="btn btn-ghost" data-ob-back="2">← Back</button>
+          <button type="button" class="btn btn-primary" data-ob-next="4">Almost Ready →</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Starter Data -->
+      <div class="ob-step" data-step="4">
+        <div class="ob-badge">📓 Starter Content</div>
+        <h2 class="ob-heading">How would you like to begin?</h2>
+        <p class="ob-sub">Explore with realistic sample entries, tasks, goals, and habits — or begin with a spotless blank notebook.</p>
+        <div class="starter-options">
+          <label class="starter-card selected">
+            <input type="radio" name="ob-seed" value="sample" checked />
+            <div>
+              <strong>✨ Start with sample life data</strong>
+              <p>Includes sample journal entries, daily tasks, habits, goals, and vision board cards you can edit or delete anytime.</p>
+            </div>
+          </label>
+          <label class="starter-card">
+            <input type="radio" name="ob-seed" value="blank" />
+            <div>
+              <strong>📄 Start with a clean slate</strong>
+              <p>Completely empty journal, planner, and vision board ready for your own entries from day one.</p>
+            </div>
+          </label>
+        </div>
+        <div class="ob-actions between">
+          <button type="button" class="btn btn-ghost" data-ob-back="3">← Back</button>
+          <button type="button" id="ob-finish-btn" class="btn btn-primary">Enter LIFEOS AI ✨</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell">
+    <!-- Top Utility Ribbon -->
+    <header class="top-ribbon">
+      <div class="brand" data-nav="home" role="button" tabindex="0" title="Go to Home">
+        <span id="brand-mark" class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong>LIFEOS <span class="brand-ai">AI</span></strong>
+          <small id="brand-world-tag">Pink Scrapbook</small>
+        </span>
+      </div>
+
+      <div class="ribbon-actions">
+        <button type="button" id="quick-add-btn" class="chip-btn" title="Quick Add Task">
+          <span class="chip-icon">+</span>
+          <span data-i18n="quick_add">Quick Add</span>
+        </button>
+        <button type="button" id="mode-toggle-btn" class="icon-btn" title="Toggle Light / Dark Mode" aria-label="Toggle Light or Dark mode">
+          <span id="mode-icon">☾</span>
+        </button>
+        <button type="button" id="open-studio-btn" class="chip-btn accent" title="Open Personalization Studio">
+          <span>🎨</span>
+          <span class="hide-sm" data-i18n="nav_studio">Studio</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrapbook Profile Header -->
+    <section id="profile-hero" class="profile-hero" aria-label="Personal profile header">
+      <div id="hero-cover" class="hero-cover">
+        <div class="hero-pattern" aria-hidden="true"></div>
+        <div class="hero-washi washi-a" aria-hidden="true"></div>
+        <div class="hero-washi washi-b" aria-hidden="true"></div>
+        <!-- Interactive Draggable Stickers Layer -->
+        <div id="sticker-stage" class="sticker-stage" aria-label="Interactive sticker board"></div>
+        <div class="hero-cover-tools">
+          <button type="button" id="hero-sticker-btn" class="mini-pill" title="Customize stickers">✦ Stickers</button>
+          <button type="button" id="hero-edit-btn" class="mini-pill" title="Edit profile & banner">✎ Edit Cover</button>
+        </div>
+      </div>
+
+      <div class="hero-body">
+        <div class="hero-avatar-wrap">
+          <div id="hero-avatar" class="hero-avatar" title="Change avatar in Studio"></div>
+          <span id="hero-mood-badge" class="mood-float" title="Today's mood">✨</span>
+        </div>
+
+        <div class="hero-meta">
+          <div class="hero-title-row">
+            <h1 id="hero-greeting" class="hero-name">Welcome home, Friend</h1>
+            <span id="hero-handle" class="handle-pill">@lifeos</span>
+          </div>
+          <p id="hero-bio" class="hero-bio">Crafting a mindful, joyful, creative life one small page at a time.</p>
+          <div class="hero-chips">
+            <span id="hero-date" class="meta-chip">📅 Today</span>
+            <span id="hero-clock" class="meta-chip">🕒 00:00</span>
+            <span id="hero-streak" class="meta-chip streak">🔥 0 day streak</span>
+            <span id="hero-world-badge" class="meta-chip world-chip">🌸 For Girl</span>
+          </div>
+        </div>
+
+        <div class="hero-quick-stats">
+          <div class="mini-stat" data-nav="planner" role="button" tabindex="0">
+            <strong id="stat-tasks-today">0</strong>
+            <span data-i18n="stat_tasks">Today</span>
+          </div>
+          <div class="mini-stat" data-nav="journal" role="button" tabindex="0">
+            <strong id="stat-journal-count">0</strong>
+            <span data-i18n="stat_entries">Entries</span>
+          </div>
+          <div class="mini-stat" data-nav="future" role="button" tabindex="0">
+            <strong id="stat-goals-pct">0%</strong>
+            <span data-i18n="stat_goals">Goals</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scrapbook Tab Navigation -->
+    <nav class="tab-nav" aria-label="Primary navigation">
+      <button type="button" class="tab-btn active" data-nav="home"><span class="tab-ico">🏡</span><span data-i18n="nav_home">Home</span></button>
+      <button type="button" class="tab-btn" data-nav="journal"><span class="tab-ico">📓</span><span data-i18n="nav_journal">Journal</span></button>
+      <button type="button" class="tab-btn" data-nav="planner"><span class="tab-ico">🗓️</span><span data-i18n="nav_planner">Planner</span></button>
+      <button type="button" class="tab-btn" data-nav="future"><span class="tab-ico">🎯</span><span data-i18n="nav_future">My Future</span></button>
+      <button type="button" class="tab-btn" data-nav="ai"><span class="tab-ico">🤖</span><span data-i18n="nav_ai">AI Companion</span></button>
+      <button type="button" class="tab-btn" data-nav="progress"><span class="tab-ico">📈</span><span data-i18n="nav_progress">Progress</span></button>
+      <button type="button" class="tab-btn" data-nav="studio"><span class="tab-ico">🎨</span><span data-i18n="nav_studio">Studio</span></button>
+      <button type="button" class="tab-btn" data-nav="settings"><span class="tab-ico">⚙️</span><span data-i18n="nav_settings">Settings</span></button>
+    </nav>
+
+    <!-- Main Views Container -->
+    <main id="main-content" class="main-content">
+
+      <!-- A. HOME — MY LIFE -->
+      <section id="view-home" class="view active" aria-labelledby="home-heading">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="kicker_home">Daily Scrapbook</span>
+            <h2 id="home-heading" class="section-title" data-i18n="title_home">Home — My Life</h2>
+          </div>
+          <div class="quote-banner">
+            <span class="quote-mark">“</span>
+            <span id="daily-quote-text">Small gentle steps build extraordinary chapters.</span>
+            <button type="button" id="refresh-quote-btn" class="inline-icon-btn" title="New quote" aria-label="New motivational quote">↻</button>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Today's Schedule -->
+          <article class="paper-card span-5 taped">
+            <div class="card-head">
+              <h3><span class="card-ico">🕰️</span> <span data-i18n="today_schedule">Today’s Schedule</span></h3>
+              <button type="button" class="text-link" data-nav="planner">View Planner →</button>
+            </div>
+            <div id="home-schedule-list" class="schedule-list"></div>
+          </article>
+
+          <!-- Important Tasks -->
+          <article class="paper-card span-4 pinned">
+            <div class="card-head">
+              <h3><span class="card-ico">✅</span> <span data-i18n="important_tasks">Important Tasks</span></h3>
+              <button type="button" class="mini-pill" id="home-new-task-btn">+ Add</button>
+            </div>
+            <div id="home-tasks-list" class="task-list"></div>
+          </article>
+
+          <!-- AI Companion Shortcut -->
+          <article class="paper-card span-3 ai-shortcut-card">
+            <div class="card-head">
+              <h3><span class="card-ico">✨</span> <span data-i18n="ai_shortcut">AI Companion</span></h3>
+              <span id="home-ai-mode-dot" class="status-pill demo">Demo</span>
+            </div>
+            <p id="home-ai-note" class="ai-note-text">Ready to plan your day, break down goals, or summarize your journal.</p>
+            <div class="ai-mini-prompts">
+              <button type="button" class="prompt-chip" data-quick-ai="Plan my day around my priority tasks">Plan my day</button>
+              <button type="button" class="prompt-chip" data-quick-ai="Summarize my latest journal entry">Reflect on journal</button>
+              <button type="button" class="prompt-chip" data-quick-ai="Help me pick my top 3 priorities">Top 3 priorities</button>
+            </div>
+            <button type="button" class="btn btn-primary full" data-nav="ai">Open Companion Chat →</button>
+          </article>
+
+          <!-- Quick Journal Entry -->
+          <article class="paper-card span-5 notebook-lined">
+            <div class="card-head">
+              <h3><span class="card-ico">✍️</span> <span data-i18n="quick_journal">Quick Journal Entry</span></h3>
+              <span id="quick-journal-mood" class="mood-selector-inline" role="group" aria-label="Pick mood">
+                <button type="button" class="mood-dot active" data-mood="happy" title="Happy">😊</button>
+                <button type="button" class="mood-dot" data-mood="calm" title="Calm">😌</button>
+                <button type="button" class="mood-dot" data-mood="inspired" title="Inspired">✨</button>
+                <button type="button" class="mood-dot" data-mood="tired" title="Tired">😴</button>
+                <button type="button" class="mood-dot" data-mood="focused" title="Focused">🎯</button>
+              </span>
+            </div>
+            <input id="qj-title" type="text" class="notebook-input title" placeholder="Give this moment a title..." />
+            <textarea id="qj-content" class="notebook-textarea" rows="4" placeholder="Write a quick thought, gratitude note, or memory from today..."></textarea>
+            <div class="card-foot">
+              <label class="inline-check">
+                <input type="checkbox" id="qj-memory" />
+                <span>⭐ Save as Important Memory</span>
+              </label>
+              <button type="button" id="qj-save-btn" class="btn btn-primary btn-sm">Save Entry</button>
+            </div>
+          </article>
+
+          <!-- Progress Overview -->
+          <article class="paper-card span-4">
+            <div class="card-head">
+              <h3><span class="card-ico">📊</span> <span data-i18n="progress_overview">Progress Overview</span></h3>
+              <button type="button" class="text-link" data-nav="progress">Details →</button>
+            </div>
+            <div id="home-progress-overview" class="progress-overview-box"></div>
+          </article>
+
+          <!-- Upcoming Events -->
+          <article class="paper-card span-3 corner-fold">
+            <div class="card-head">
+              <h3><span class="card-ico">📌</span> <span data-i18n="upcoming_events">Upcoming Events</span></h3>
+              <button type="button" class="text-link" data-nav="planner">Calendar →</button>
+            </div>
+            <div id="home-events-list" class="events-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- B. MY JOURNAL -->
+      <section id="view-journal" class="view" aria-labelledby="journal-heading">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="kicker_journal">Personal Notebook</span>
+            <h2 id="journal-heading" class="section-title" data-i18n="title_journal">My Journal</h2>
+          </div>
+          <div class="head-actions">
+            <button type="button" id="journal-new-btn" class="btn btn-primary">+ New Entry</button>
+          </div>
+        </div>
+
+        <div class="journal-layout">
+          <!-- Left Sidebar: Search, Filters & Mini Calendar -->
+          <aside class="journal-sidebar">
+            <div class="paper-card">
+              <input id="journal-search" type="search" class="field" placeholder="Search entries or tags..." />
+              <div class="filter-row">
+                <select id="journal-mood-filter" class="field">
+                  <option value="all">All moods</option>
+                  <option value="happy">😊 Happy</option>
+                  <option value="calm">😌 Calm</option>
+                  <option value="inspired">✨ Inspired</option>
+                  <option value="focused">🎯 Focused</option>
+                  <option value="tired">😴 Tired</option>
+                  <option value="grateful">🌸 Grateful</option>
+                  <option value="stressed">💭 Reflective</option>
+                </select>
+              </div>
+              <label class="inline-check mt-8">
+                <input type="checkbox" id="journal-memory-only" />
+                <span>⭐ Memories only</span>
+              </label>
+              <button type="button" id="journal-clear-date" class="btn btn-ghost btn-sm full mt-8 hidden">Clear Date Filter</button>
+            </div>
+
+            <div class="paper-card">
+              <div class="mini-cal-head">
+                <button type="button" id="jcal-prev" class="inline-icon-btn" aria-label="Previous month">‹</button>
+                <strong id="jcal-label">Month Year</strong>
+                <button type="button" id="jcal-next" class="inline-icon-btn" aria-label="Next month">›</button>
+              </div>
+              <div class="mini-cal-dow">
+                <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+              </div>
+              <div id="journal-calendar-grid" class="mini-cal-grid"></div>
+            </div>
+
+            <div id="journal-list" class="journal-entry-list"></div>
+          </aside>
+
+          <!-- Right Notebook Editor / Reader -->
+          <div class="paper-card notebook-sheet">
+            <div class="notebook-spiral" aria-hidden="true"></div>
+            <div class="editor-top">
+              <div class="editor-meta-fields">
+                <input id="je-date" type="date" class="field compact" aria-label="Entry date" />
+                <select id="je-mood" class="field compact" aria-label="Entry mood">
+                  <option value="happy">😊 Happy</option>
+                  <option value="calm">😌 Calm</option>
+                  <option value="inspired">✨ Inspired</option>
+                  <option value="focused">🎯 Focused</option>
+                  <option value="tired">😴 Tired</option>
+                  <option value="grateful">🌸 Grateful</option>
+                  <option value="stressed">💭 Reflective</option>
+                </select>
+                <label class="memory-toggle">
+                  <input id="je-memory" type="checkbox" />
+                  <span>⭐ Memory</span>
+                </label>
+              </div>
+              <div class="editor-actions">
+                <button type="button" id="je-ai-summary-btn" class="btn btn-soft btn-sm" title="Generate AI summary">✨ AI Summary</button>
+                <button type="button" id="je-delete-btn" class="btn btn-danger-ghost btn-sm hidden">Delete</button>
+                <button type="button" id="je-save-btn" class="btn btn-primary btn-sm">Save Entry</button>
+              </div>
+            </div>
+
+            <input id="je-title" type="text" class="notebook-title-input" placeholder="Entry title..." />
+            <div id="je-photo-preview-wrap" class="je-photo-wrap hidden">
+              <img id="je-photo-preview" alt="Attached journal memory" />
+              <button type="button" id="je-remove-photo" class="remove-photo-btn" title="Remove photo">×</button>
+            </div>
+            <textarea id="je-content" class="notebook-body-textarea" rows="12" placeholder="Dear diary... What happened today? What felt meaningful, surprising, or worth remembering?"></textarea>
+
+            <div class="editor-bottom">
+              <input id="je-tags" type="text" class="field" placeholder="Tags (comma separated: gratitude, study, coffee, milestone)" />
+              <label class="btn btn-ghost btn-sm file-btn">
+                📷 Add Photo
+                <input id="je-photo-input" type="file" accept="image/*" hidden />
+              </label>
+            </div>
+
+            <div id="je-summary-box" class="ai-summary-box hidden">
+              <div class="ai-summary-head">
+                <strong>✨ AI Entry Summary</strong>
+                <span id="je-summary-badge" class="status-pill demo">Demo Mode</span>
+              </div>
+              <p id="je-summary-text"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- C. MY PLANNER -->
+      <section id="view-planner" class="view" aria-labelledby="planner-heading">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="kicker_planner">Schedule &amp; Tasks</span>
+            <h2 id="planner-heading" class="section-title" data-i18n="title_planner">My Planner</h2>
+          </div>
+          <div class="head-actions">
+            <div class="segmented" role="tablist" aria-label="Planner view">
+              <button type="button" class="seg-btn active" data-pview="daily">Daily</button>
+              <button type="button" class="seg-btn" data-pview="weekly">Weekly</button>
+              <button type="button" class="seg-btn" data-pview="monthly">Monthly</button>
+            </div>
+            <button type="button" id="planner-add-btn" class="btn btn-primary">+ Add Item</button>
+          </div>
+        </div>
+
+        <div class="paper-card planner-toolbar">
+          <div class="date-nav">
+            <button type="button" id="planner-prev" class="inline-icon-btn" aria-label="Previous period">‹</button>
+            <strong id="planner-range-label">Today</strong>
+            <button type="button" id="planner-next" class="inline-icon-btn" aria-label="Next period">›</button>
+            <button type="button" id="planner-today-btn" class="mini-pill">Today</button>
+          </div>
+          <div class="planner-filters">
+            <input id="planner-search" type="search" class="field compact" placeholder="Filter tasks..." />
+            <select id="planner-cat-filter" class="field compact">
+              <option value="all">All categories</option>
+              <option value="Personal">Personal</option>
+              <option value="Study">Study</option>
+              <option value="Work">Work</option>
+              <option value="Health">Health</option>
+              <option value="Creative">Creative</option>
+              <option value="Finance">Finance</option>
+            </select>
+            <select id="planner-status-filter" class="field compact">
+              <option value="all">All status</option>
+              <option value="open">Pending</option>
+              <option value="done">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="planner-daily-view" class="planner-panel active"></div>
+        <div id="planner-weekly-view" class="planner-panel"></div>
+        <div id="planner-monthly-view" class="planner-panel"></div>
+      </section>
+
+      <!-- D. MY FUTURE — GOALS & VISION BOARD -->
+      <section id="view-future" class="view" aria-labelledby="future-heading">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="kicker_future">Dreams &amp; Milestones</span>
+            <h2 id="future-heading" class="section-title" data-i18n="title_future">My Future</h2>
+          </div>
+          <div class="head-actions">
+            <div class="segmented" role="tablist">
+              <button type="button" class="seg-btn active" data-fview="goals">Goals</button>
+              <button type="button" class="seg-btn" data-fview="vision">Vision Board</button>
+            </div>
+            <button type="button" id="future-add-btn" class="btn btn-primary">+ New Goal</button>
+          </div>
+        </div>
+
+        <div id="future-goals-controls" class="pill-filter-bar">
+          <button type="button" class="filter-pill active" data-gcat="all">All</button>
+          <button type="button" class="filter-pill" data-gcat="Life">Life</button>
+          <button type="button" class="filter-pill" data-gcat="Career">Career</button>
+          <button type="button" class="filter-pill" data-gcat="Education">Education</button>
+          <button type="button" class="filter-pill" data-gcat="Personal Development">Growth</button>
+          <button type="button" class="filter-pill" data-gcat="Travel">Travel</button>
+          <button type="button" class="filter-pill" data-gcat="Financial">Financial</button>
+          <button type="button" class="filter-pill" data-gcat="Health">Health</button>
+        </div>
+
+        <div id="goals-grid" class="goals-grid"></div>
+        <div id="vision-board-grid" class="vision-grid hidden"></div>
+      </section>
+
+      <!-- E. AI COMPANION -->
+      <section id="view-ai" class="view" aria-labelledby="ai-heading">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="kicker_ai">Smart Life Assistant</span>
+            <h2 id="ai-heading" class="section-title" data-i18n="title_ai">AI Companion</h2>
+          </div>
+          <div class="head-actions">
+            <span id="ai-status-badge" class="status-pill demo">Demo Mode · Local Engine</span>
+            <button type="button" id="ai-config-btn" class="btn btn-ghost btn-sm">⚙ Configure AI</button>
+          </div>
+        </div>
+
+        <div class="ai-layout">
+          <aside class="paper-card ai-context-panel">
+            <h3>Personality</h3>
+            <select id="ai-personality" class="field">
+              <option value="warm">🌸 Warm Coach</option>
+              <option value="strategist">🧭 Focused Strategist</option>
+              <option value="bestie">✨ Creative Bestie</option>
+              <option value="mentor">📚 Calm Mentor</option>
+            </select>
+
+            <h3 class="mt-16">Live Context Connected</h3>
+            <div id="ai-context-summary" class="context-pills"></div>
+
+            <h3 class="mt-16">Quick Prompts</h3>
+            <div class="quick-prompt-list">
+              <button type="button" class="prompt-item" data-ai-prompt="Plan a realistic schedule for me today based on my tasks">🗓️ Plan my day realistically</button>
+              <button type="button" class="prompt-item" data-ai-prompt="Help me prioritize my pending tasks and explain why">🎯 Prioritize my tasks</button>
+              <button type="button" class="prompt-item" data-ai-prompt="Summarize my recent journal entries and spot mood patterns">📓 Summarize my journal</button>
+              <button type="button" class="prompt-item" data-ai-prompt="Break down my active goal into smaller weekly steps">🚀 Break down a goal</button>
+              <button type="button" class="prompt-item" data-ai-prompt="Help me reflect on what I completed recently">🪞 Reflect on progress</button>
+            </div>
+
+            <button type="button" id="ai-clear-chat" class="btn btn-danger-ghost btn-sm full mt-16">Clear Conversation</button>
+          </aside>
+
+          <div class="paper-card ai-chat-panel">
+            <div id="ai-mode-banner" class="ai-mode-banner">
+              <span>ℹ️ <strong>Transparent AI State:</strong> No backend AI endpoint is configured yet, so replies run in <em>Demo Mode</em> using your real local tasks, goals, journal, and memories. API keys are never stored in frontend code.</span>
+              <button type="button" id="ai-banner-setup" class="text-link">Connect Backend →</button>
+            </div>
+
+            <div id="ai-messages" class="ai-messages" aria-live="polite"></div>
+
+            <form id="ai-chat-form" class="ai-composer">
+              <textarea id="ai-input" rows="2" placeholder="Ask about your schedule, goals, journal, habits, or say 'Remember that...'"></textarea>
+              <button type="submit" id="ai-send-btn" class="btn btn-primary">Send ✨</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- F. MY PROGRESS -->
+      <section id="view-progress" class="view" aria-labelledby="progress-heading">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="kicker_progress">Growth Analytics</span>
+            <h2 id="progress-heading" class="section-title" data-i18n="title_progress">My Progress</h2>
+          </div>
+        </div>
+
+        <div id="progress-kpi-row" class="kpi-row"></div>
+
+        <div class="bento-grid mt-16">
+          <article class="paper-card span-7">
+            <div class="card-head">
+              <h3><span class="card-ico">📊</span> Weekly Productivity</h3>
+              <span class="muted">Completed tasks (Mon–Sun)</span>
+            </div>
+            <div id="chart-weekly" class="chart-wrap"></div>
+          </article>
+
+          <article class="paper-card span-5">
+            <div class="card-head">
+              <h3><span class="card-ico">🍩</span> Tasks by Category</h3>
+            </div>
+            <div id="chart-categories" class="chart-wrap"></div>
+          </article>
+
+          <article class="paper-card span-7">
+            <div class="card-head">
+              <h3><span class="card-ico">🔥</span> 7-Day Habit Tracker</h3>
+              <button type="button" id="add-habit-btn" class="mini-pill">+ Add Habit</button>
+            </div>
+            <div id="habit-tracker-wrap" class="habit-wrap"></div>
+          </article>
+
+          <article class="paper-card span-5">
+            <div class="card-head">
+              <h3><span class="card-ico">🎯</span> Goal Progress</h3>
+            </div>
+            <div id="progress-goals-list" class="goal-bars"></div>
+          </article>
+
+          <article class="paper-card span-6">
+            <div class="card-head">
+              <h3><span class="card-ico">🏆</span> Personal Milestones</h3>
+            </div>
+            <div id="progress-milestones" class="milestone-feed"></div>
+          </article>
+
+          <article class="paper-card span-6 notebook-lined">
+            <div class="card-head">
+              <h3><span class="card-ico">🌙</span> Monthly Reflection</h3>
+              <span id="reflection-month-label" class="muted">This Month</span>
+            </div>
+            <div class="reflection-grid">
+              <label>Biggest Wins<textarea id="ref-wins" rows="2" placeholder="What went really well this month?"></textarea></label>
+              <label>Lessons Learned<textarea id="ref-lessons" rows="2" placeholder="What did you learn about yourself?"></textarea></label>
+              <label>Grateful For<textarea id="ref-grateful" rows="2" placeholder="Moments or people you appreciate..."></textarea></label>
+              <label>Next Month Focus<textarea id="ref-focus" rows="2" placeholder="One main intention ahead..."></textarea></label>
+            </div>
+            <div class="card-foot">
+              <span id="ref-saved-hint" class="muted"></span>
+              <button type="button" id="ref-save-btn" class="btn btn-primary btn-sm">Save Reflection</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- G. PERSONALIZATION STUDIO -->
+      <section id="view-studio" class="view" aria-labelledby="studio-heading">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="kicker_studio">Make It Yours</span>
+            <h2 id="studio-heading" class="section-title" data-i18n="title_studio">Personalization Studio</h2>
+          </div>
+          <div class="head-actions">
+            <button type="button" id="studio-reset-btn" class="btn btn-ghost btn-sm">Reset Colors</button>
+            <button type="button" id="studio-discard-btn" class="btn btn-ghost btn-sm">Discard</button>
+            <button type="button" id="studio-apply-btn" class="btn btn-primary">Apply Changes ✨</button>
+          </div>
+        </div>
+
+        <div class="studio-layout">
+          <div class="studio-controls">
+            <!-- World & Mode -->
+            <div class="paper-card">
+              <h3>1. Aesthetic World &amp; Mode</h3>
+              <div class="studio-row">
+                <div class="segmented" role="group">
+                  <button type="button" class="seg-btn" data-st-world="girl">🌸 For Girl</button>
+                  <button type="button" class="seg-btn" data-st-world="boy">🌌 For Boy</button>
+                </div>
+                <div class="segmented" role="group">
+                  <button type="button" class="seg-btn" data-st-mode="light">☀ Light</button>
+                  <button type="button" class="seg-btn" data-st-mode="dark">☾ Dark</button>
+                </div>
+              </div>
+              <h4 class="mt-16">Theme Collections</h4>
+              <div id="studio-collections" class="studio-collections"></div>
+            </div>
+
+            <!-- Colors, Cards & Typography -->
+            <div class="paper-card">
+              <h3>2. Colors, Card Style &amp; Typography</h3>
+              <div class="color-picker-row">
+                <label>Custom Background <input id="st-bg-color" type="color" /></label>
+                <label>Custom Accent <input id="st-accent-color" type="color" /></label>
+                <button type="button" id="st-clear-custom-colors" class="mini-pill">Use Collection Palette</button>
+              </div>
+              <div class="two-col mt-16">
+                <label>Card Style
+                  <select id="st-card-style" class="field">
+                    <option value="scrapbook">Scrapbook Layered</option>
+                    <option value="polaroid">Polaroid Soft</option>
+                    <option value="glass">Frosted Glass</option>
+                    <option value="minimal">Crisp Minimal</option>
+                    <option value="ruled">Notebook Paper</option>
+                  </select>
+                </label>
+                <label>Typography
+                  <select id="st-font" class="field">
+                    <option value="cozy">Cozy Rounded (Nunito + Caveat)</option>
+                    <option value="handwritten">Scrapbook Script Accent</option>
+                    <option value="editorial">Editorial Serif (Fraunces)</option>
+                    <option value="modern">Modern Geometric (Space Grotesk)</option>
+                    <option value="mono">Tech Studio (JetBrains Mono)</option>
+                  </select>
+                </label>
+              </div>
+              <label class="inline-check mt-16">
+                <input id="st-decor-toggle" type="checkbox" />
+                <span>Show floating background illustrations &amp; motifs</span>
+              </label>
+            </div>
+
+            <!-- Avatar & Cover -->
+            <div class="paper-card">
+              <h3>3. Avatar &amp; Cover Banner</h3>
+              <div class="avatar-gallery-wrap">
+                <div id="studio-avatar-gallery" class="avatar-gallery"></div>
+                <label class="btn btn-ghost btn-sm file-btn">
+                  📷 Upload Photo Avatar
+                  <input id="st-avatar-upload" type="file" accept="image/*" hidden />
+                </label>
+              </div>
+              <h4 class="mt-16">Cover Banner Style</h4>
+              <div id="studio-banner-presets" class="banner-presets"></div>
+              <div class="mt-8">
+                <label class="btn btn-ghost btn-sm file-btn">
+                  🖼️ Upload Cover Image
+                  <input id="st-banner-upload" type="file" accept="image/*" hidden />
+                </label>
+                <button type="button" id="st-clear-banner-img" class="btn btn-danger-ghost btn-sm hidden">Remove Uploaded Cover</button>
+              </div>
+            </div>
+
+            <!-- Sticker Library -->
+            <div class="paper-card">
+              <h3>4. Stickers &amp; Decorative Illustrations</h3>
+              <p class="muted small">Click any sticker to place it on your profile banner. Drag stickers right on the header cover to rearrange them!</p>
+              <div id="studio-sticker-library" class="sticker-tray"></div>
+              <div class="studio-row mt-8">
+                <button type="button" id="st-reset-stickers" class="mini-pill">↺ Reset Default Stickers</button>
+                <button type="button" id="st-clear-stickers" class="mini-pill danger">Clear All Stickers</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sticky Live Preview -->
+          <div class="studio-preview-col">
+            <div class="paper-card studio-preview-wrapper">
+              <div class="card-head">
+                <h3>Live Preview</h3>
+                <span id="studio-preview-badge" class="status-pill">Unapplied changes</span>
+              </div>
+              <div id="studio-live-preview" class="studio-preview-frame">
+                <div class="sp-cover" id="sp-cover">
+                  <div class="sp-tape"></div>
+                  <div class="sp-stickers" id="sp-stickers"></div>
+                </div>
+                <div class="sp-body">
+                  <div class="sp-avatar" id="sp-avatar"></div>
+                  <div class="sp-title" id="sp-title">Your Name</div>
+                  <div class="sp-sub" id="sp-sub">Collection Preview</div>
+                  <div class="sp-cards">
+                    <div class="sp-mini-card"><strong>Today’s Focus</strong><span>3 tasks ready</span></div>
+                    <div class="sp-mini-card"><strong>Mood Log</strong><span>✨ Inspired</span></div>
+                  </div>
+                  <button type="button" class="sp-btn">Sample Button</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- H. SETTINGS -->
+      <section id="view-settings" class="view" aria-labelledby="settings-heading">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="kicker_settings">Preferences &amp; Privacy</span>
+            <h2 id="settings-heading" class="section-title" data-i18n="title_settings">Settings</h2>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Profile Settings -->
+          <article class="paper-card span-6">
+            <h3>👤 Profile Settings</h3>
+            <div class="form-stack">
+              <label>Display Name <input id="set-name" type="text" class="field" /></label>
+              <label>Handle <input id="set-handle" type="text" class="field" placeholder="@yourname" /></label>
+              <label>Bio / Motto <textarea id="set-bio" class="field" rows="2"></textarea></label>
+              <button type="button" id="set-save-profile" class="btn btn-primary btn-sm">Save Profile</button>
+            </div>
+          </article>
+
+          <!-- Theme & Language -->
+          <article class="paper-card span-6">
+            <h3>🎨 Appearance &amp; Language</h3>
+            <div class="form-stack">
+              <div class="setting-row">
+                <span>Visual World</span>
+                <div class="segmented">
+                  <button type="button" class="seg-btn" data-set-world="girl">🌸 For Girl</button>
+                  <button type="button" class="seg-btn" data-set-world="boy">🌌 For Boy</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <span>Light / Dark Mode</span>
+                <div class="segmented">
+                  <button type="button" class="seg-btn" data-set-mode="light">☀ Light</button>
+                  <button type="button" class="seg-btn" data-set-mode="dark">☾ Dark</button>
+                </div>
+              </div>
+              <label>Language
+                <select id="set-language" class="field">
+                  <option value="en">English</option>
+                  <option value="uz">Oʻzbekcha</option>
+                  <option value="ru">Русский</option>
+                  <option value="es">Español</option>
+                  <option value="ko">한국어</option>
+                </select>
+              </label>
+              <button type="button" class="btn btn-soft btn-sm" data-nav="studio">Open Full Personalization Studio →</button>
+            </div>
+          </article>
+
+          <!-- Privacy Controls -->
+          <article class="paper-card span-6">
+            <h3>🔒 Privacy Controls</h3>
+            <div class="form-stack">
+              <label class="toggle-row">
+                <span>Blur journal previews in sidebar</span>
+                <input id="priv-blur-journal" type="checkbox" />
+              </label>
+              <label class="toggle-row">
+                <span>Allow AI Companion to read tasks &amp; goals</span>
+                <input id="priv-ai-planner" type="checkbox" />
+              </label>
+              <label class="toggle-row">
+                <span>Allow AI Companion to read journal entries</span>
+                <input id="priv-ai-journal" type="checkbox" />
+              </label>
+              <label class="toggle-row">
+                <span>Show streak badge on profile header</span>
+                <input id="priv-show-streak" type="checkbox" />
+              </label>
+              <p class="muted small">All personal entries, tasks, goals, and themes are stored locally in your browser’s <code>localStorage</code>. Nothing leaves your device unless you configure your own backend AI endpoint.</p>
+            </div>
+          </article>
+
+          <!-- Memory Management -->
+          <article class="paper-card span-6">
+            <h3>🧠 AI Memory Management</h3>
+            <p class="muted small">User-approved long-term facts your AI Companion remembers across conversations.</p>
+            <div class="inline-form mt-8">
+              <input id="mem-input" type="text" class="field" placeholder="e.g. I study best between 6am and 9am" />
+              <button type="button" id="mem-add-btn" class="btn btn-primary btn-sm">Add</button>
+            </div>
+            <div id="memories-list" class="memories-list mt-8"></div>
+          </article>
+
+          <!-- Data Export / Reset -->
+          <article class="paper-card span-12">
+            <h3>💾 Data Backup &amp; Reset</h3>
+            <div class="data-actions">
+              <button type="button" id="export-data-btn" class="btn btn-soft">⬇ Export JSON Backup</button>
+              <label class="btn btn-ghost file-btn">
+                ⬆ Import JSON Backup
+                <input id="import-data-input" type="file" accept="application/json,.json" hidden />
+              </label>
+              <button type="button" id="replay-onboarding-btn" class="btn btn-ghost">↺ Replay Onboarding</button>
+              <button type="button" id="delete-all-btn" class="btn btn-danger-ghost">🗑 Delete All Data</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>LIFEOS AI — Local-first personal scrapbook planner</span>
+      <span id="footer-theme-info">Pink Scrapbook · Light</span>
+    </footer>
+  </div>
+
+  <!-- Generic Reusable Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Modal</h3>
+        <button type="button" id="modal-close-btn" class="inline-icon-btn" aria-label="Close modal">×</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts (standard order, no ES modules so file:// works directly!) -->
+  <script src="./js/i18n.js"></script>
+  <script src="./js/themes.js"></script>
+  <script src="./js/stickers.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/ai.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
